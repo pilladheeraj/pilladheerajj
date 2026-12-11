@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudNote — Organize Your Work & Life</title>
+  <style>
+    :root {
+      --baby-blue: #89CFF0;
+      --baby-blue-light: #F0F8FF;
+      --baby-blue-mid: #CBE8F8;
+      --baby-blue-dark: #3B9ED8;
+      --navy-text: #132A46;
+      --muted-text: #4F6B8A;
+      --white: #FFFFFF;
+      --shadow: 0 10px 30px rgba(19, 42, 70, 0.08);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--baby-blue-light);
+      color: var(--navy-text);
+      line-height: 1.6;
+    }
+
+    /* Navigation */
+    header {
+      background-color: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      padding: 1rem 8%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid #DCEEFB;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--navy-text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .logo-badge {
+      background: var(--baby-blue);
+      color: var(--navy-text);
+      padding: 0.15rem 0.5rem;
+      border-radius: 8px;
+      font-size: 1.1rem;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--navy-text);
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    nav a:hover {
+      color: var(--baby-blue-dark);
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: var(--navy-text);
+      color: var(--white);
+      padding: 0.75rem 1.6rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: #214673;
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background-color: var(--white);
+      color: var(--navy-text);
+      border: 2px solid var(--navy-text);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--baby-blue-mid);
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(180deg, #D9EFFB 0%, var(--baby-blue-light) 100%);
+      padding: 5.5rem 8% 4rem;
+      text-align: center;
+    }
+
+    .pill {
+      display: inline-block;
+      background-color: var(--white);
+      color: var(--baby-blue-dark);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.35rem 1rem;
+      border-radius: 20px;
+      margin-bottom: 1.2rem;
+      box-shadow: 0 2px 8px rgba(59, 158, 216, 0.15);
+    }
+
+    .hero h1 {
+      font-size: 3.4rem;
+      max-width: 780px;
+      margin: 0 auto 1.2rem;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto 2rem;
+      color: var(--muted-text);
+    }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 3.5rem;
+    }
+
+    /* App Mockup Preview */
+    .mockup {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid #D3E9F8;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .mockup-bar {
+      background: #E8F4FC;
+      padding: 0.75rem 1rem;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--baby-blue);
+    }
+
+    .mockup-body {
+      padding: 2rem;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 2rem;
+    }
+
+    .sidebar-demo div {
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .sidebar-demo .active {
+      background: var(--baby-blue-mid);
+      font-weight: 700;
+    }
+
+    .board-demo {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+    }
+
+    .task-card {
+      background: var(--baby-blue-light);
+      padding: 1rem;
+      border-radius: 10px;
+      border-left: 4px solid var(--baby-blue-dark);
+    }
+
+    /* Social Proof */
+    .logos {
+      text-align: center;
+      padding: 2.5rem 8%;
+      color: var(--muted-text);
+      font-size: 0.9rem;
+    }
+
+    .logo-row {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      flex-wrap: wrap;
+      margin-top: 1rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      opacity: 0.7;
+    }
+
+    /* Features */
+    .section {
+      padding: 5rem 8%;
+      max-width: 1150px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      text-align: center;
+      font-size: 2.3rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-sub {
+      text-align: center;
+      color: var(--muted-text);
+      max-width: 580px;
+      margin: 0 auto 3rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .card {
+      background: var(--white);
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid var(--baby-blue);
+    }
+
+    .card h3 {
+      margin-bottom: 0.6rem;
+      font-size: 1.25rem;
+    }
+
+    .card p {
+      color: var(--muted-text);
+      font-size: 0.95rem;
+    }
+
+    /* Pricing */
+    .price-card {
+      text-align: center;
+      position: relative;
+    }
+
+    .price-card.featured {
+      border-top: 4px solid var(--navy-text);
+      background: linear-gradient(180deg, #FFFFFF 0%, #E7F5FD 100%);
+    }
+
+    .price {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: 1rem 0;
+    }
+
+    .price span {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--muted-text);
+    }
+
+    .price-card ul {
+      list-style: none;
+      margin: 1.5rem 0 2rem;
+      color: var(--muted-text);
+    }
+
+    .price-card li {
+      margin-bottom: 0.6rem;
+    }
+
+    /* Interactive Modal (Triggered by Get Started) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 42, 70, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--white);
+      padding: 2.5rem;
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      position: relative;
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1.2rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--muted-text);
+    }
+
+    .modal-box input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      margin: 0.6rem 0 1rem;
+      border: 1.5px solid #C5E2F6;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+
+    .modal-box input:focus {
+      outline: none;
+      border-color: var(--baby-blue-dark);
+    }
+
+    #workspaceMsg {
+      display: none;
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #E3F6EC;
+      color: #135E3D;
+      border-radius: 10px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--white);
+      text-align: center;
+      padding: 2.5rem 8%;
+      border-top: 1px solid #DCEEFB;
+      color: var(--muted-text);
+    }
+
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.4rem; }
+      .mockup-body { grid-template-columns: 1fr; }
+      nav ul { gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header>
+    <a href="#" class="logo"><span class="logo-badge">CN</span> CloudNote</a>
+    <nav>
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><button class="btn" onclick="openModal('Free Workspace')">Get Started</button></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="pill">New: AI Smart Summaries & Team Boards</div>
+    <h1>Write, plan, and organize everything in one calm space.</h1>
+    <p>Trusted by millions of students, creators, and teams worldwide to turn messy ideas into clear action.</p>
+    <div class="hero-buttons">
+      <button class="btn" onclick="openModal('Free Workspace')">Get Started — It's Free</button>
+      <a href="#features" class="btn btn-outline">Explore Features</a>
+    </div>
+
+    <!-- Interactive Preview Mockup -->
+    <div class="mockup">
+      <div class="mockup-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span style="font-size: 0.85rem; color: var(--muted-text); margin-left: 0.5rem;">cloudnote.app / my-workspace</span>
+      </div>
+      <div class="mockup-body">
+        <div class="sidebar-demo">
+          <div class="active">Product Roadmap</div>
+          <div>Class & Study Notes</div>
+          <div>Weekly Habit Tracker</div>
+          <div>Design Inspiration</div>
+        </div>
+        <div class="board-demo">
+          <div class="task-card">
+            <strong>To Do</strong>
+            <p style="font-size: 0.85rem; color: var(--muted-text); margin-top: 0.4rem;">Launch baby blue homepage template</p>
+          </div>

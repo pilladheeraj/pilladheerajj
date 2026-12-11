@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chess Game</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  font-family: Arial, sans-serif;
+  background: #18212f;
+  color: white;
+  text-align: center;
+}
+
+h1 {
+  color: #f5c76b;
+}
+
+.game {
+  max-width: 520px;
+  margin: auto;
+}
+
+#status {
+  background: #26364b;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 15px 0;
+  font-size: 18px;
+}
+
+#board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  width: 100%;
+  border: 5px solid #d2a66a;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.square {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(25px, 9vw, 48px);
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+}
+
+.light {
+  background: #f0d9b5;
+}
+
+.dark {
+  background: #b58863;
+}
+
+.selected {
+  background: #f7ec54 !important;
+}
+
+.possible::after {
+  content: "";
+  position: absolute;
+  width: 25%;
+  height: 25%;
+  border-radius: 50%;
+  background: #287d3c;
+  opacity: 0.7;
+}
+
+.capture {
+  outline: 5px solid #dc4a40;
+  outline-offset: -5px;
+}
+
+.white-piece {
+  color: #fff;
+  text-shadow: 1px 2px 3px #333;
+}
+
+.black-piece {
+  color: #171717;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+button {
+  flex: 1;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #e3ae52;
+  color: #18212f;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+button:hover {
+  background: #ffcb70;
+}
+
+#history {
+  background: #26364b;
+  padding: 12px;
+  border-radius: 10px;
+  text-align: left;
+  margin-top: 15px;
+  min-height: 55px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+#moves {
+  line-height: 1.8;
+  word-spacing: 8px;
+}
+
+footer {
+  color: #aab5c5;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="game">
+
+<h1>♟ CHESS GAME ♟</h1>
+
+<div id="status">White's Turn</div>
+
+<div id="board"></div>
+
+<div class="controls">
+  <button onclick="undoMove()">↶ Undo</button>
+  <button onclick="restartGame()">↻ Restart</button>
+</div>
+
+<div id="history">
+  <h3>Move History</h3>
+  <div id="moves">No moves yet</div>
+</div>
+
+<footer>
+  Enjoy your chess game!
+</footer>
+
+</div>
+
+<script>
+const chess = new Chess();
+
+const board = document.getElementById("board");
+const status = document.getElementById("status");
+const movesDisplay = document.getElementById("moves");
+
+const pieces = {
+  w: {
+    k: "♔", q: "♕", r: "♖",
+    b: "♗", n: "♘", p: "♙"
+  },
+  b: {
+    k: "♚", q: "♛", r: "♜",
+    b: "♝", n: "♞", p: "♟︎"
+  }
+};
+
+let selected = null;
+let possibleMoves = [];
+
+function drawBoard() {
+  board.innerHTML = "";
+
+  const files = "abcdefgh";
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+
+      const square = files[col] + (8 - row);
+      const piece = chess.get(square);
+
+      const div = document.createElement("div");
+
+      div.className =
+        "square " +
+        ((row + col) % 2 === 0 ? "light" : "dark");
+
+      if (selected === square) {
+        div.classList.add("selected");
+      }
+
+      const move = possibleMoves.find(
+        m => m.to === square
+      );
+
+      if (move) {
+        div.classList.add(
+          piece ? "capture" : "possible"
+        );
+      }
+
+      if (piece) {
+        div.textContent = pieces[piece.color][piece.type];
+        div.classList.add(
+          piece.color === "w" ? "white-piece" : "black-piece"
+        );
+      }
+
+      div.onclick = () => clickSquare(square);
+
+      board.appendChild(div);
+    }
+  }
+
+  updateStatus();
+  updateHistory();
+}
+
+function clickSquare(square) {
+
+  if (chess.game_over()) return;
+
+  const piece = chess.get(square);
+
+  if (selected) {
+
+    const move = possibleMoves.find(
+      m => m.to === square
+    );
+
+    if (move) {
+
+      let promotion = "q";
+
+      if (move.flags.includes("p")) {
+        const choice = prompt(
+          "Promote to: q = Queen, r = Rook, b = Bishop, n = Knight",
+          "q"
+        );
+
+        promotion = ["q", "r", "b", "n"].includes(
+          (choice || "q").toLowerCase()
+        ) ? choice.toLowerCase() : "q";
+      }
+
+      const result = chess.move({
+        from: selected,
+        to: square,
+        promotion: promotion
+      });
+
+      selected = null;
+      possibleMoves = [];
+
+      drawBoard();
+      return;
+    }
+  }
+
+  if (piece && piece.color === chess.turn()) {
+
+    selected = square;
+
+    possibleMoves = chess.moves({
+      square: square,
+      verbose: true
+    });
+
+  } else {
+    selected = null;
+    possibleMoves = [];
+  }
+
+  drawBoard();
+}
+
+function updateStatus() {
+
+  if (chess.in_checkmate()) {
+    status.textContent =
+      "♚ Checkmate! " +
+      (chess.turn() === "w" ? "Black" : "White") +
+      " Wins!";
+  }
+
+  else if (chess.in_stalemate()) {
+    status.textContent = "Draw! Stalemate.";
+  }
+
+  else if (chess.in_draw()) {
+    status.textContent = "Game Draw!";
+  }
+
+  else {
+    status.textContent =
+      (chess.turn() === "w" ? "⚪ White" : "⚫ Black") +
+      (chess.in_check() ? " — CHECK!" : " — Your Turn");
+  }
+}
+
+function updateHistory() {
+
+  const history = chess.history();
+
+  if (history.length === 0) {
+    movesDisplay.textContent = "No moves yet";
+    return;
+  }
+
+  let output = "";
+
+  for (let i = 0; i < history.length; i += 2) {
+    output +=
+      Math.floor(i / 2 + 1) + ". " +
+      history[i] + " " +
+      (history[i + 1] || "") + " ";
+  }
+
+  movesDisplay.textContent = output;
+}
+
+function undoMove() {
+  chess.undo();
+  selected = null;
+  possibleMoves = [];
+  drawBoard();
+}
+
+function restartGame() {
+  chess.reset();
+  selected = null;
+  possibleMoves = [];
+  drawBoard();
+}
+
+drawBoard();
+</script>
+
+</body>
+</html>
