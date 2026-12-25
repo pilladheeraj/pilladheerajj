@@ -13,7 +13,8 @@ void star(int n,int print){
     cout<<endl;
     star(n,print+1);
     for (int i = 0; i < print-1; i++) {
-        cout<<"* ";
+        cout<<"* 
+        ";
     }
     cout<<endl;
 }
